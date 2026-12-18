@@ -148,7 +148,7 @@ public class MainActivity extends Activity {
                 key("TV", "TV", KEY),
                 key("Accueil", "HOME", KEY)));
         c.addView(row(
-                appKey("Netflix", 0xFFE50914, "11101200001", "https://www.netflix.com"),
+                appKey("Netflix", 0xFFE50914, "11101200001", "https://www.netflix.com/title"),
                 appKey("Prime Video", 0xFF00A8E1, "3201512006785", "https://app.primevideo.com")));
         c.addView(space(8));
         c.addView(row(key("Retour", "BACK", KEY), key("▲", "UP", KEY), key("Menu", "MENU", KEY)));
