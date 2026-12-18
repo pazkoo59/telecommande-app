@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Télécommande stylisée : dessin original. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#E8ECF4" android:pathData="M42,24 L66,24 C68.2,24 70,25.8 70,28 L70,80 C70,82.2 68.2,84 66,84 L42,84 C39.8,84 38,82.2 38,80 L38,28 C38,25.8 39.8,24 42,24 Z" />
+    <path android:fillColor="#E5636E" android:pathData="M54,30 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+    <path android:fillColor="#1F2A44" android:pathData="M54,42 m-8,0 a8,8 0 1,1 16,0 a8,8 0 1,1 -16,0" />
+    <path android:fillColor="#8FA3D0" android:pathData="M54,42 m-3,0 a3,3 0 1,1 6,0 a3,3 0 1,1 -6,0" />
+    <path android:fillColor="#8FA3D0" android:pathData="M44,56 L50,56 L50,61 L44,61 Z M52,56 L58,56 L58,61 L52,61 Z M60,56 L66,56 L66,61 L60,61 Z M44,64 L50,64 L50,69 L44,69 Z M52,64 L58,64 L58,69 L52,69 Z M60,64 L66,64 L66,69 L60,69 Z M44,72 L50,72 L50,77 L44,77 Z M52,72 L58,72 L58,77 L52,77 Z M60,72 L66,72 L66,77 L60,77 Z" />
+</vector>
