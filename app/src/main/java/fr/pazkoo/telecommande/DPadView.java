@@ -49,7 +49,7 @@ final class DPadView extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        int size = Math.min(w, Math.round(270 * density));
+        int size = Math.min(w, Math.round(200 * density));
         setMeasuredDimension(size, size);
     }
 
@@ -106,8 +106,8 @@ final class DPadView extends View {
         txt.setTextSize(r * 0.2f);
         c.drawText("OK", r, r - (txt.ascent() + txt.descent()) / 2, txt);
         // chevrons
-        ink.setStrokeWidth(Math.max(3f * density, r * 0.045f));
-        float d = r * 0.68f, k = r * 0.12f;
+        ink.setStrokeWidth(Math.max(2.5f * density, r * 0.035f));
+        float d = r * 0.66f, k = r * 0.085f;
         chevron(c, r, r - d, 0, -1, k);
         chevron(c, r, r + d, 0, 1, k);
         chevron(c, r - d, r, -1, 0, k);
