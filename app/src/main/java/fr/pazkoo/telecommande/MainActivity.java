@@ -96,6 +96,12 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BG);
         root.setPadding(dp(12), dp(10), dp(12), dp(6));
+        // Affichage bord à bord (Android 15) : on laisse la place sous la barre d'état et au-dessus de la barre de navigation.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            v.setPadding(dp(12), insets.getSystemWindowInsetTop() + dp(12), dp(12),
+                    insets.getSystemWindowInsetBottom() + dp(6));
+            return insets;
+        });
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -129,6 +135,7 @@ public class MainActivity extends Activity {
         sv.addView(body);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
+        root.requestApplyInsets();
 
         refreshTabs();
         if (prefs.getString("tv_ip", "").isEmpty() && prefs.getString("box_ip", "").isEmpty()) {
