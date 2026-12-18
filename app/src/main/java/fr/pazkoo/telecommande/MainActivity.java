@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView status;
-    private Button tabTv, tabBox;
+    private KeyView tabTv, tabBox;
     private int tab = 0;   // 0 = Samsung, 1 = Bbox
 
     @Override
@@ -99,12 +99,18 @@ public class MainActivity extends Activity {
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
-        tabTv = tabButton("Télé Samsung", 0);
-        tabBox = tabButton("Bbox", 1);
-        Button gear = key("⚙", null, 0xFF2A3350);
+        tabTv = new KeyView(this, "tv", "Télé Samsung", KEY, KeyView.ALL);
+        tabBox = new KeyView(this, null, "Bbox", KEY, KeyView.ALL);
+        tabTv.setOnClickListener(v -> selectTab(0));
+        tabBox.setOnClickListener(v -> selectTab(1));
+        KeyView gear = new KeyView(this, "gear", null, 0xFF2A3350, KeyView.ALL);
         gear.setOnClickListener(v -> showSettings());
-        head.addView(tabTv, new LinearLayout.LayoutParams(0, dp(46), 1f));
-        head.addView(tabBox, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        l1.setMargins(0, 0, dp(6), 0);
+        LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        l2.setMargins(0, 0, dp(6), 0);
+        head.addView(tabTv, l1);
+        head.addView(tabBox, l2);
         head.addView(gear, new LinearLayout.LayoutParams(dp(52), dp(46)));
         root.addView(head);
 
@@ -141,110 +147,20 @@ public class MainActivity extends Activity {
 
     // ---------- Interface ----------
 
-    private void buildRemote(LinearLayout c) {
-        c.addView(row(
-                key("⏻", "POWER", RED),
-                key("Source", "SOURCE", KEY),
-                key("TV", "TV", KEY),
-                key("Accueil", "HOME", KEY)));
-        c.addView(row(
-                appKey("Netflix", 0xFFE50914, "11101200001", "https://www.netflix.com/title"),
-                appKey("Prime Video", 0xFF00A8E1, "3201512006785", "https://app.primevideo.com")));
-        c.addView(space(8));
-        c.addView(row(key("Retour", "BACK", KEY), key("▲", "UP", KEY), key("Menu", "MENU", KEY)));
-        c.addView(row(key("◀", "LEFT", KEY), key("OK", "OK", ACCENT), key("▶", "RIGHT", KEY)));
-        c.addView(row(key("Info", "INFO", KEY), key("▼", "DOWN", KEY), key("Guide", "GUIDE", KEY)));
-        c.addView(space(8));
+    private void selectTab(int index) {
+        tab = index;
+        prefs.edit().putInt("tab", tab).apply();
+        refreshTabs();
+    }
 
-        LinearLayout vc = new LinearLayout(this);
-        vc.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout vol = col(key("Vol +", "VOL_UP", KEY), key("🔇", "MUTE", KEY), key("Vol −", "VOL_DOWN", KEY));
-        LinearLayout ch = col(key("Chaîne +", "CH_UP", KEY), key("OK", "OK", ACCENT), key("Chaîne −", "CH_DOWN", KEY));
-        vc.addView(vol, new LinearLayout.LayoutParams(0, -2, 1f));
-        vc.addView(ch, new LinearLayout.LayoutParams(0, -2, 1f));
-        c.addView(vc);
-        c.addView(space(8));
-
-        c.addView(row(key("⏪", "REW", KEY), key("▶", "PLAY", KEY), key("⏸", "PAUSE", KEY),
-                key("⏹", "STOP", KEY), key("⏩", "FF", KEY)));
-        c.addView(space(8));
-        c.addView(row(key("1", "N1", KEY), key("2", "N2", KEY), key("3", "N3", KEY)));
-        c.addView(row(key("4", "N4", KEY), key("5", "N5", KEY), key("6", "N6", KEY)));
-        c.addView(row(key("7", "N7", KEY), key("8", "N8", KEY), key("9", "N9", KEY)));
-        c.addView(row(blank(), key("0", "N0", KEY), blank()));
+    private void refreshTabs() {
+        tabTv.setColor(tab == 0 ? ACCENT : KEY);
+        tabBox.setColor(tab == 1 ? ACCENT : KEY);
+        status.setText(tab == 0 ? "Télé Samsung" : "Bbox");
     }
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
-    }
-
-    private View space(int h) {
-        View v = new View(this);
-        v.setLayoutParams(new LinearLayout.LayoutParams(1, dp(h)));
-        return v;
-    }
-
-    private View blank() {
-        return new View(this);
-    }
-
-    private LinearLayout row(View... items) {
-        LinearLayout r = new LinearLayout(this);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        for (View v : items) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(54), 1f);
-            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
-            r.addView(v, lp);
-        }
-        return r;
-    }
-
-    private LinearLayout col(View... items) {
-        LinearLayout r = new LinearLayout(this);
-        r.setOrientation(LinearLayout.VERTICAL);
-        for (View v : items) {
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(54));
-            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
-            r.addView(v, lp);
-        }
-        return r;
-    }
-
-    private RippleDrawable bg(int color) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(14));
-        return new RippleDrawable(ColorStateList.valueOf(0x44FFFFFF), g, null);
-    }
-
-    private Button base(String label, int color) {
-        Button bt = new Button(this);
-        bt.setText(label);
-        bt.setAllCaps(false);
-        bt.setTextColor(TXT);
-        bt.setTextSize(label.length() > 2 ? 14 : 20);
-        bt.setTypeface(Typeface.DEFAULT_BOLD);
-        bt.setStateListAnimator(null);
-        bt.setPadding(0, 0, 0, 0);
-        bt.setBackground(bg(color));
-        return bt;
-    }
-
-    private Button tabButton(String label, int index) {
-        Button bt = base(label, KEY);
-        bt.setTextSize(15);
-        bt.setOnClickListener(v -> {
-            tab = index;
-            prefs.edit().putInt("tab", tab).apply();
-            refreshTabs();
-        });
-        return bt;
-    }
-
-    private void refreshTabs() {
-        tabTv.setBackground(bg(tab == 0 ? ACCENT : KEY));
-        tabBox.setBackground(bg(tab == 1 ? ACCENT : KEY));
-        status.setText(tab == 0 ? "Télé Samsung" : "Bbox");
     }
 
     private boolean repeatable(String k) {
@@ -252,48 +168,160 @@ public class MainActivity extends Activity {
                 || k.equals("UP") || k.equals("DOWN") || k.equals("LEFT") || k.equals("RIGHT");
     }
 
-    private Button key(String label, final String k, int color) {
-        Button bt = base(label, color);
-        if (k == null) return bt;
-        if (repeatable(k)) {
-            final Runnable[] rep = new Runnable[1];
-            rep[0] = () -> {
+    private final Map<String, Runnable> repeats = new HashMap<>();
+
+    private void startPress(final String k) {
+        press(k);
+        if (!repeatable(k)) return;
+        Runnable r = new Runnable() {
+            @Override
+            public void run() {
                 press(k);
-                ui.postDelayed(rep[0], 150);
-            };
-            bt.setOnTouchListener((v, e) -> {
-                switch (e.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        v.setPressed(true);
-                        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                        press(k);
-                        ui.postDelayed(rep[0], 450);
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                    case MotionEvent.ACTION_CANCEL:
-                        v.setPressed(false);
-                        ui.removeCallbacks(rep[0]);
-                        return true;
-                    default:
-                        return true;
-                }
-            });
-        } else {
-            bt.setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                press(k);
-            });
-        }
-        return bt;
+                ui.postDelayed(this, 140);
+            }
+        };
+        repeats.put(k, r);
+        ui.postDelayed(r, 450);
     }
 
-    private Button appKey(String label, int color, final String samsungId, final String link) {
-        Button bt = base(label, color);
-        bt.setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+    private void endPress(String k) {
+        Runnable r = repeats.remove(k);
+        if (r != null) ui.removeCallbacks(r);
+    }
+
+    /** Touche qui envoie la commande logique k (avec répétition si on garde le doigt dessus). */
+    private KeyView key(String icon, String label, final String k, int color, int shape) {
+        final KeyView v = new KeyView(this, icon, label, color, shape);
+        v.setOnTouchListener((view, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    view.setPressed(true);
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    startPress(k);
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    view.setPressed(false);
+                    endPress(k);
+                    return true;
+                default:
+                    return true;
+            }
+        });
+        return v;
+    }
+
+    private KeyView appKey(String label, int color, final String samsungId, final String link) {
+        KeyView v = new KeyView(this, null, label, color, KeyView.ALL);
+        v.setOnClickListener(x -> {
+            x.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
             launchApp(samsungId, link);
         });
-        return bt;
+        return v;
+    }
+
+    private LinearLayout row(int heightDp, View... items) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(Gravity.CENTER);
+        for (View v : items) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(heightDp), 1f);
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            r.addView(v, lp);
+        }
+        return r;
+    }
+
+    private LinearLayout rocker(String title, String up, String down, String upIcon, String downIcon) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        KeyView a = key(upIcon, null, up, KEY, KeyView.TOP);
+        KeyView m = new KeyView(this, null, title, 0xFF161D30, KeyView.MID);
+        m.setClickable(false);
+        KeyView b = key(downIcon, null, down, KEY, KeyView.BOT);
+        c.addView(a, new LinearLayout.LayoutParams(-1, dp(58)));
+        c.addView(m, new LinearLayout.LayoutParams(-1, dp(34)));
+        c.addView(b, new LinearLayout.LayoutParams(-1, dp(58)));
+        return c;
+    }
+
+    private View title(String t) {
+        TextView v = new TextView(this);
+        v.setText(t);
+        v.setTextColor(0xFF6F7FA8);
+        v.setTextSize(12);
+        v.setGravity(Gravity.CENTER);
+        v.setPadding(0, dp(14), 0, dp(2));
+        return v;
+    }
+
+    private void buildRemote(LinearLayout c) {
+        c.addView(row(58,
+                key("power", null, "POWER", RED, KeyView.CIRCLE),
+                key("source", "Source", "SOURCE", KEY, KeyView.ALL),
+                key("tv", "TV", "TV", KEY, KeyView.ALL),
+                key("home", "Accueil", "HOME", KEY, KeyView.ALL)));
+        c.addView(row(50,
+                appKey("NETFLIX", 0xFFB20710, "11101200001", "https://www.netflix.com/title"),
+                appKey("Prime Video", 0xFF0B6FA4, "3201512006785", "https://app.primevideo.com")));
+
+        c.addView(title("Navigation"));
+        c.addView(row(58,
+                key("back", "Retour", "BACK", KEY, KeyView.ALL),
+                key("info", "Info", "INFO", KEY, KeyView.ALL),
+                key("guide", "Guide", "GUIDE", KEY, KeyView.ALL),
+                key("menu", "Menu", "MENU", KEY, KeyView.ALL)));
+
+        DPadView pad = new DPadView(this);
+        pad.setListener(new DPadView.Listener() {
+            @Override public void down(String k) { startPress(k); }
+            @Override public void up(String k) { endPress(k); }
+        });
+        LinearLayout padBox = new LinearLayout(this);
+        padBox.setGravity(Gravity.CENTER);
+        padBox.setPadding(0, dp(8), 0, dp(8));
+        padBox.addView(pad, new LinearLayout.LayoutParams(-1, -2));
+        c.addView(padBox);
+
+        c.addView(title("Volume · Chaînes"));
+        LinearLayout vc = new LinearLayout(this);
+        vc.setOrientation(LinearLayout.HORIZONTAL);
+        vc.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout vol = rocker("VOL", "VOL_UP", "VOL_DOWN", "plus", "minus");
+        LinearLayout ch = rocker("CH", "CH_UP", "CH_DOWN", "up", "down");
+        vc.addView(vol, new LinearLayout.LayoutParams(0, -2, 1f));
+        FrameLayoutHolder mid = new FrameLayoutHolder(this, key("mute", null, "MUTE", KEY, KeyView.CIRCLE), dp(60));
+        vc.addView(mid.view, new LinearLayout.LayoutParams(0, -2, 0.8f));
+        vc.addView(ch, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-1, -2);
+        vlp.setMargins(dp(14), 0, dp(14), 0);
+        c.addView(vc, vlp);
+
+        c.addView(title("Lecture"));
+        c.addView(row(54,
+                key("rew", null, "REW", KEY, KeyView.ALL),
+                key("play", null, "PLAY", KEY, KeyView.ALL),
+                key("pause", null, "PAUSE", KEY, KeyView.ALL),
+                key("stop", null, "STOP", KEY, KeyView.ALL),
+                key("ff", null, "FF", KEY, KeyView.ALL)));
+
+        c.addView(title("Chiffres"));
+        c.addView(row(54, key(null, "1", "N1", KEY, KeyView.ALL), key(null, "2", "N2", KEY, KeyView.ALL), key(null, "3", "N3", KEY, KeyView.ALL)));
+        c.addView(row(54, key(null, "4", "N4", KEY, KeyView.ALL), key(null, "5", "N5", KEY, KeyView.ALL), key(null, "6", "N6", KEY, KeyView.ALL)));
+        c.addView(row(54, key(null, "7", "N7", KEY, KeyView.ALL), key(null, "8", "N8", KEY, KeyView.ALL), key(null, "9", "N9", KEY, KeyView.ALL)));
+        c.addView(row(54, new View(this), key(null, "0", "N0", KEY, KeyView.ALL), new View(this)));
+        c.addView(new View(this), new LinearLayout.LayoutParams(1, dp(20)));
+    }
+
+    /** Centre une vue de taille fixe dans sa colonne. */
+    private static final class FrameLayoutHolder {
+        final LinearLayout view;
+
+        FrameLayoutHolder(Context c, View inner, int size) {
+            view = new LinearLayout(c);
+            view.setGravity(Gravity.CENTER);
+            view.addView(inner, new LinearLayout.LayoutParams(size, size));
+        }
     }
 
     private void setStatus(final String s) {
