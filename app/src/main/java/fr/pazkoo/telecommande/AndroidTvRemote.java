@@ -26,6 +26,15 @@ final class AndroidTvRemote {
     private OutputStream os;
     private volatile boolean ready;
     private String ip;
+    private volatile AppListener appListener;
+
+    interface AppListener {
+        void onApp(String packageName);
+    }
+
+    void setAppListener(AppListener l) {
+        appListener = l;
+    }
 
     AndroidTvRemote(SharedPreferences prefs) {
         this.prefs = prefs;
@@ -152,6 +161,19 @@ final class AndroidTvRemote {
                     } else if (m.containsKey(8)) {     // ping
                         Map<Integer, List<Object>> pi = Proto.parse(Proto.first(m, 8));
                         write(new Proto.Out().msg(9, new Proto.Out().varint(1, Proto.firstInt(pi, 1, 0))));
+                    } else if (m.containsKey(20)) {    // infos sur l'application au premier plan
+                        try {
+                            Map<Integer, List<Object>> ime = Proto.parse(Proto.first(m, 20));
+                            byte[] ai = Proto.first(ime, 1);
+                            if (ai != null) {
+                                byte[] pkg = Proto.first(Proto.parse(ai), 12);
+                                AppListener al = appListener;
+                                if (pkg != null && al != null) {
+                                    al.onApp(new String(pkg, java.nio.charset.StandardCharsets.UTF_8));
+                                }
+                            }
+                        } catch (Exception ignored) {
+                        }
                     } else if (m.containsKey(40)) {
                         ready = true;
                         latch.countDown();

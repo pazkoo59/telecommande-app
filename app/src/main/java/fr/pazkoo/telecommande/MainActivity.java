@@ -83,6 +83,22 @@ public class MainActivity extends Activity {
     private TextView status;
     private KeyView tabTv, tabBox;
     private int tab = 0;   // 0 = Samsung, 1 = Bbox
+    private volatile String appName = "";
+
+    private static String friendly(String pkg) {
+        if (pkg.contains("netflix")) return "Netflix";
+        if (pkg.contains("amazon")) return "Prime Video";
+        if (pkg.contains("youtube")) return "YouTube";
+        if (pkg.contains("disney")) return "Disney+";
+        if (pkg.contains("tvlauncher") || pkg.contains("leanbacklauncher")) return "Accueil Android TV";
+        if (pkg.contains("bouygues") || pkg.contains("bytel")) return "TV Bbox";
+        return pkg;
+    }
+
+    private String okText(boolean toTv) {
+        if (toTv) return "Télé Samsung ✓";
+        return appName.isEmpty() ? "Bbox ✓" : "Bbox ✓ · " + appName;
+    }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -90,6 +106,10 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences("telecommande", MODE_PRIVATE);
         tv = new SamsungRemote(prefs);
         box = new AndroidTvRemote(prefs);
+        box.setAppListener(pkg -> {
+            appName = friendly(pkg);
+            if (tab == 1) setStatus(okText(false));
+        });
         tab = prefs.getInt("tab", 0);
 
         LinearLayout root = new LinearLayout(this);
@@ -158,6 +178,17 @@ public class MainActivity extends Activity {
         tab = index;
         prefs.edit().putInt("tab", tab).apply();
         refreshTabs();
+        final String bip = prefs.getString("box_ip", "").trim();
+        if (tab == 1 && !bip.isEmpty()) {
+            exec.execute(() -> {
+                try {
+                    box.connect(bip);
+                    setStatus(okText(false));
+                } catch (Exception e) {
+                    setStatus(msg(e));
+                }
+            });
+        }
     }
 
     private void refreshTabs() {
@@ -357,7 +388,7 @@ public class MainActivity extends Activity {
                     box.connect(ip);
                     box.key(ATV.get(k));
                 }
-                setStatus(toTv ? "Télé Samsung ✓" : "Bbox ✓");
+                setStatus(okText(toTv));
             } catch (Exception e) {
                 if (toTv) tv.close();
                 else box.close();
